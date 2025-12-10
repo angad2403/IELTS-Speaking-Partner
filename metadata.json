@@ -1,0 +1,7 @@
+{
+  "name": "IELTS Speaking Examiner AI",
+  "description": "An interactive AI-powered application that conducts a full mock IELTS Speaking test, providing users with a realistic exam experience and detailed performance feedback based on official criteria.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}

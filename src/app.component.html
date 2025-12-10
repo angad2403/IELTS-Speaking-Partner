@@ -1,0 +1,132 @@
+
+<main class="flex flex-col h-screen font-sans bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200">
+  <header class="w-full p-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm">
+    <h1 class="text-2xl font-bold text-center text-blue-600 dark:text-blue-400">
+      IELTS Speaking Examiner AI
+    </h1>
+    <p class="text-center text-sm text-gray-500 dark:text-gray-400">Your personal AI-powered mock test</p>
+  </header>
+
+  <div class="flex-grow flex flex-col items-center justify-center p-4">
+    @if (testState() === 'idle' || testState() === 'error') {
+      <div class="text-center max-w-lg p-8 bg-white dark:bg-gray-800 rounded-2xl shadow-lg">
+        @if (testState() === 'idle') {
+          <div class="mb-6">
+            <svg class="w-16 h-16 mx-auto text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+          </div>
+          <h2 class="text-2xl font-semibold mb-2">Welcome to your IELTS Speaking mock test.</h2>
+          <p class="text-gray-600 dark:text-gray-300 mb-6">When you're ready, click the button below to begin the test. Make sure you are in a quiet environment.</p>
+          <button (click)="startTest()" class="w-full px-6 py-3 text-lg font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-transform transform hover:scale-105">
+            Start Test
+          </button>
+        } @else {
+          <div class="mb-4">
+             <svg class="w-16 h-16 mx-auto text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          <h2 class="text-2xl font-semibold mb-2 text-red-600 dark:text-red-400">An Error Occurred</h2>
+          <p class="text-gray-600 dark:text-gray-300 mb-6">{{ errorMessage() }}</p>
+          <button (click)="retry()" class="w-full px-6 py-3 text-lg font-semibold text-white bg-gray-600 rounded-lg hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-800 transition-transform transform hover:scale-105">
+            Try Again
+          </button>
+        }
+      </div>
+    } @else {
+      <div class="w-full max-w-4xl h-[calc(100vh-220px)] flex flex-col bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden">
+        <!-- Chat History -->
+        <div #chatContainer class="flex-grow p-6 space-y-6 overflow-y-auto">
+          @for (message of conversation(); track $index) {
+            <div class="flex items-end gap-3" [class.justify-end]="message.speaker === 'user'">
+              @if (message.speaker === 'examiner') {
+                <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-blue-500 flex-shrink-0">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path></svg>
+                </div>
+              }
+              <div class="max-w-md p-4 rounded-2xl" [class.bg-blue-500]="message.speaker === 'user'" [class.text-white]="message.speaker === 'user'" [class.bg-gray-200]="message.speaker === 'examiner'" [class.dark:bg-gray-700]="message.speaker === 'examiner'" [class.rounded-br-none]="message.speaker === 'user'" [class.rounded-bl-none]="message.speaker === 'examiner'">
+                <p class="text-sm leading-relaxed">{{ message.text }}</p>
+              </div>
+               @if (message.speaker === 'user') {
+                <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-green-500 flex-shrink-0">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path></svg>
+                </div>
+              }
+            </div>
+          }
+          @if (testState() === 'processing' || testState() === 'starting') {
+            <div class="flex items-end gap-3">
+              <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-600 flex items-center justify-center text-blue-500 flex-shrink-0">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"></path></svg>
+              </div>
+              <div class="max-w-md p-4 rounded-2xl bg-gray-200 dark:bg-gray-700 rounded-bl-none">
+                <div class="flex space-x-1">
+                  <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                  <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                  <div class="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Score Report -->
+        @if (testState() === 'finished' && scoreReport(); as report) {
+          <div class="flex-grow p-6 space-y-4 overflow-y-auto">
+            <h2 class="text-2xl font-bold text-center border-b pb-2 mb-4">IELTS Speaking Score Report</h2>
+            <div class="text-center p-4 bg-blue-100 dark:bg-blue-900/50 rounded-lg">
+              <p class="text-lg">Overall Band Score</p>
+              <p class="text-5xl font-bold text-blue-600 dark:text-blue-400">{{ report.overallBandScore }}</p>
+            </div>
+            @for (criteria of report.criteria; track criteria.name) {
+              <div class="p-4 bg-gray-100 dark:bg-gray-700/50 rounded-lg">
+                <h3 class="text-xl font-semibold">{{ criteria.name }}: <span class="text-blue-500">{{ criteria.score }}</span></h3>
+                <div class="mt-2 pl-4 border-l-4 border-gray-300 dark:border-gray-500">
+                  <p class="font-medium text-gray-700 dark:text-gray-300">Observation:</p>
+                  <p class="text-sm text-gray-600 dark:text-gray-400 italic">"{{ criteria.observation }}"</p>
+                  <p class="font-medium mt-2 text-gray-700 dark:text-gray-300">Improvement:</p>
+                  <p class="text-sm text-gray-600 dark:text-gray-400 italic">"{{ criteria.improvement }}"</p>
+                </div>
+              </div>
+            }
+            <div class="pt-4 text-center">
+                <button (click)="startTest()" class="px-6 py-2 text-md font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-800 transition-transform transform hover:scale-105">
+                    Take Test Again
+                </button>
+            </div>
+          </div>
+        }
+
+        <!-- Controls -->
+        <div class="p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
+          <div class="flex items-center justify-center">
+            @if (testState() !== 'finished') {
+              <button (click)="toggleRecording()" [disabled]="testState() === 'processing' || testState() === 'starting'" class="relative w-20 h-20 rounded-full transition-all duration-300 ease-in-out focus:outline-none focus:ring-4 focus:ring-opacity-50"
+                [class.bg-blue-600]="!isListening()"
+                [class.hover:bg-blue-700]="!isListening()"
+                [class.focus:ring-blue-400]="!isListening()"
+                [class.bg-red-600]="isListening()"
+                [class.hover:bg-red-700]="isListening()"
+                [class.focus:ring-red-400]="isListening()"
+                [class.opacity-50]="testState() === 'processing' || testState() === 'starting'"
+                [class.cursor-not-allowed]="testState() === 'processing' || testState() === 'starting'">
+                  @if (isListening()) {
+                    <span class="absolute inset-0 bg-red-500 rounded-full animate-ping"></span>
+                  }
+                  <svg class="w-10 h-10 text-white mx-auto" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7 4a3 3 0 016 0v4a3 3 0 11-6 0V4zm4 10.93V17h-2v-2.07A6.986 6.986 0 013 8a1 1 0 012 0 5 5 0 0010 0 1 1 0 112 0 6.986 6.986 0 01-3 6.93z" clip-rule="evenodd"></path></svg>
+              </button>
+            }
+          </div>
+          <p class="text-center text-xs text-gray-500 dark:text-gray-400 mt-2">
+            @if (testState() === 'processing' || testState() === 'starting') {
+              <span>Examiner is preparing...</span>
+            } @else if (isListening()) {
+              <span>Listening... Tap to stop.</span>
+            } @else if (testState() === 'in_progress') {
+              <span>Tap the microphone to speak.</span>
+            } @else if (testState() === 'finished') {
+              <span>Test complete. Review your feedback above.</span>
+            }
+          </p>
+        </div>
+      </div>
+    }
+  </div>
+</main>
